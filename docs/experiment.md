@@ -54,3 +54,7 @@ These tests **do not** mean `CookieContainer` cannot be used safely when properl
 `CircuitScopedCookieClient` is registered as scoped and as a scoped `CircuitHandler` resolving the identical instance. It creates an exclusive `CookieContainer` and `HttpClientHandler` within the circuit scope, deliberately not using `IHttpClientFactory` handler pools. The lab copies its single authentication cookie from the authenticated SignalR connection during `OnConnectionUpAsync`.
 
 Playwright must demonstrate that user A and user B have distinct circuit scope IDs and can invoke the API as their respective identities, that two browser tabs have distinct circuit instances, and that opening user B doesn't contaminate user A. After user A logs out, its existing scoped jar may continue authenticating until expiry: this is a known security limitation, not revocation. No production-safe revocation mechanism is demonstrated.
+
+## Explicit SignalR transport matrix
+
+Run `node tests/transport.mjs` while the lab is running. The matrix forces WebSockets, LongPolling and ServerSentEvents separately, verifies observable network transport and circuit identity for two synthetic users, probes the captured jar, then retries capture during a UI event (analogous to RequiredCookie in Endorsment). Missing delegation is an observation, not a test failure; wrong identity or wrong transport fails the experiment. This is .NET 8 and does not reproduce the full .NET 10 product or reconnection yet.

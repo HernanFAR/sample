@@ -8,6 +8,14 @@
 </head>
 <body>
     <Routes @rendermode="InteractiveServer" />
-    <script src="_framework/blazor.web.js"></script>
+    <script src="_framework/blazor.web.js" autostart="false"></script>
+    <script>
+        const mode = new URLSearchParams(location.search).get("transport");
+        const transports = { WebSockets: 1, ServerSentEvents: 2, LongPolling: 4 };
+        const options = transports[mode] ? {
+            circuit: { configureSignalR: builder => builder.withUrl("_blazor", { transport: transports[mode] }) }
+        } : {};
+        Blazor.start(options);
+    </script>
 </body>
 </html>
