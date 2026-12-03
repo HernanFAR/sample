@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Net;
 using CookieLab.Components;
 using CookieLab.Handlers;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
@@ -18,6 +19,10 @@ builder.Services.AddAuthentication("LabCookie").AddCookie("LabCookie", options =
 });
 builder.Services.AddAuthorization();
 builder.Services.AddTransient<IncludeBrowserCredentialsHandler>();
+builder.Services.AddSingleton<HubCookieFilter>();
+builder.Services.Configure<HubOptions>(options => options.AddFilter<HubCookieFilter>());
+builder.Services.AddScoped<HubCookieClient>();
+builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler>(sp => sp.GetRequiredService<HubCookieClient>());
 builder.Services.AddScoped<CircuitScopedCookieClient>();
 builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler>(sp => sp.GetRequiredService<CircuitScopedCookieClient>());
 // LAB ONLY: deliberately shared server-side CookieContainer to measure lifetime/isolation hazards.

@@ -58,3 +58,9 @@ Playwright must demonstrate that user A and user B have distinct circuit scope I
 ## Explicit SignalR transport matrix
 
 Run `node tests/transport.mjs` while the lab is running. The matrix forces WebSockets, LongPolling and ServerSentEvents separately, verifies observable network transport and circuit identity for two synthetic users, probes the captured jar, then retries capture during a UI event (analogous to RequiredCookie in Endorsment). Missing delegation is an observation, not a test failure; wrong identity or wrong transport fails the experiment. This is .NET 8 and does not reproduce the full .NET 10 product or reconnection yet.
+
+## Hub-context experiment (.NET 10)
+
+This branch targets the product's runtime. The control remains the old accessor, with a separate circuit-scoped candidate. The filter reads the authenticated connection's cookie using GetHttpContext only at StartCircuit/ConnectCircuit; independently checks its signed ticket, account and expiry; transfers an immutable snapshot through an invocation-local frame, cleared in finally. The candidate checks the current circuit identity on every dispatch and never delegates another account's ticket.
+
+`node tests/hub-capture.mjs` forces WebSockets and Long Polling, keeps two independent accounts and three tabs active, and compares their delegation against both the old accessor and fresh browser HTTP requests. It observes logout and account-switch behavior without treating a stale snapshot as safe. It is not equivalent to the production handoff: a valid snapshot may survive browser logout until expiry; actual reconnection remains unverified. SSE is not tested here because Blazor's binary hub protocol requires binary-capable transports (the earlier SSE attempt timed out). No cookie values enter output. Keep this branch lab-only.
