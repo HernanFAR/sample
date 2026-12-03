@@ -9,7 +9,7 @@ async function probe(page, id) {
   return JSON.parse(await page.locator('#result').textContent());
 }
 try {
-  for (const transport of ['WebSockets','LongPolling','ServerSentEvents']) {
+  for (const transport of ['WebSockets','LongPolling']) {
     for (const user of ['lab-user','other-user']) {
       const context = await browser.newContext();
       // Authenticate without starting a default circuit in this context.

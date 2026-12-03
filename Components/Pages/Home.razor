@@ -3,6 +3,7 @@
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider Authentication
 @inject CookieLab.Handlers.CircuitScopedCookieClient ScopedCookies
+@inject CookieLab.Handlers.HubCookieClient HubCookies
 
 <h1>Interactive Server cookie lab</h1>
 <p>Lab only. All credentials are synthetic.</p>
@@ -12,6 +13,7 @@
 <button id="sharedjar" @onclick="ProbeSharedJar">Probe shared CookieContainer</button>
 <button id="scopedjar" @onclick="ProbeScopedJar">Probe scoped circuit CookieContainer</button>
 <button id="retryjar" @onclick="ProbeRetryJar">Probe capture during event</button>
+<button id="hubjar" @onclick="ProbeHub">Probe hub snapshot</button>
 <button id="circuit" @onclick="ProbeCircuit">Read existing circuit authentication state</button>
 <span id="ready">@(interactive ? "ready" : "starting")</span>
 <span id="version">@version</span>
@@ -50,6 +52,13 @@
         {
             result = System.Text.Json.JsonSerializer.Serialize(new { error = error.GetType().Name, message = error.Message });
         }
+        version++;
+    }
+
+    private async Task ProbeHub()
+    {
+        var target = new Uri(new Uri(Navigation.BaseUri), "api/whoami");
+        result = await HubCookies.ProbeAsync(target);
         version++;
     }
 
